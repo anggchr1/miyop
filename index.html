@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Untuk Sayang ❤</title>
+<meta name="description" content="Sebuah hadiah kecil buat kamu ❤" />
+<meta name="theme-color" content="#0b0618" />
+<meta property="og:title" content="Untuk Sayang ❤" />
+<meta property="og:description" content="Ada sesuatu buat kamu. Buka ya ❤" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --pink: #ff6b9d;
+    --gold: #ffd166;
+    --cream: #fff4e6;
+    --muted: #cbb8e6;
+    --serif: 'Playfair Display', Georgia, serif;
+    --hand: 'Caveat', cursive;
+    --sans: 'Poppins', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+  body {
+    font-family: var(--sans);
+    color: var(--cream);
+    background:
+      radial-gradient(900px 520px at 85% -8%, rgba(255, 107, 157, .22), transparent 60%),
+      radial-gradient(760px 520px at 5% 35%, rgba(124, 77, 255, .22), transparent 60%),
+      radial-gradient(700px 480px at 90% 80%, rgba(255, 209, 102, .10), transparent 60%),
+      linear-gradient(180deg, #0b0618 0%, #140a28 45%, #1c0b2c 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* sebelum kado dibuka: halaman terkunci, bagian lain disembunyikan */
+  html.locked, html.locked body { overflow: hidden; height: 100%; overscroll-behavior: none; }
+  html.locked main, html.locked .lightbox { display: none; }
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+  /* tombol musik (muncul kalau CONFIG.lagu diisi) */
+  .music {
+    position: fixed; top: 14px; right: 14px; z-index: 6;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid rgba(255, 209, 102, .4);
+    background: rgba(20, 10, 40, .6); color: var(--gold);
+    font-size: 1.15rem; cursor: pointer; backdrop-filter: blur(8px);
+    display: none; place-items: center;
+    transition: box-shadow .3s, transform .2s;
+  }
+  .music.on { display: grid; }
+  .music.playing {
+    box-shadow: 0 0 0 6px rgba(255, 107, 157, .18), 0 0 24px rgba(255, 107, 157, .45);
+    animation: musicPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes musicPulse { 50% { transform: scale(1.08); } }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 48px 22px 64px;
+  }
+  .hero > * { animation: fadeUp 1s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } }
+  .hero h1 {
+    animation-delay: .1s;
+    font-family: var(--serif); font-weight: 700; color: var(--cream);
+    font-size: clamp(2.9rem, 12.5vw, 5.6rem); line-height: 1.06; letter-spacing: -.01em;
+    text-shadow: 0 0 46px rgba(255, 209, 102, .18);
+  }
+  .hero h1 span {
+    display: inline-block;
+    background: linear-gradient(100deg, var(--gold) 10%, var(--pink) 90%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 36px rgba(255, 107, 157, .4));
+  }
+  .hero .to {
+    animation-delay: .45s;
+    font-family: var(--serif); font-style: italic; font-weight: 500;
+    font-size: clamp(1.3rem, 5vw, 1.8rem); margin-top: 10px;
+  }
+  .hero .to span { color: var(--pink); }
+  .hero .to .heart { color: var(--pink); display: inline-block; animation: beat 1.6s ease-in-out infinite; }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    12% { transform: scale(1.22); }
+    24% { transform: scale(1); }
+    36% { transform: scale(1.14); }
+    48% { transform: scale(1); }
+  }
+  .hero .sub {
+    animation-delay: .65s;
+    max-width: 30ch; margin-top: 18px; color: var(--muted);
+    font-weight: 300; font-size: .95rem; line-height: 1.75;
+  }
+  /* ===== KADO ===== */
+  .gift-wrap { animation-delay: .85s; margin-top: 34px; }
+  .gift {
+    position: relative; display: block; width: 150px; height: 150px;
+    margin: 0 auto; padding: 0; border: 0; background: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    animation: giftBob 2.8s ease-in-out infinite;
+  }
+  @keyframes giftBob { 50% { transform: translateY(-7px); } }
+  .gift.opening { animation: giftWiggle .38s ease-in-out; }
+  @keyframes giftWiggle {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(-6deg); }
+    45% { transform: rotate(5deg); }
+    70% { transform: rotate(-4deg); }
+    88% { transform: rotate(2deg); }
+  }
+  .gift.open { animation: none; }
+  .gift-body {
+    position: absolute; left: 14px; right: 14px; bottom: 0; height: 84px;
+    border-radius: 8px 8px 14px 14px;
+    background: linear-gradient(150deg, #ff8fb3 0%, #ee4d84 55%, #c72c63 100%);
+    box-shadow: 0 18px 42px rgba(255, 107, 157, .38), inset 0 -8px 0 rgba(0, 0, 0, .13);
+    transform-origin: 50% 100%;
+  }
+  .gift-body::before {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 20px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #ffe08a, #ffc94d);
+  }
+  .gift-lid {
+    position: absolute; left: 6px; right: 6px; top: 30px; height: 40px;
+    border-radius: 10px; z-index: 2; transform-origin: 50% 100%;
+    background: linear-gradient(150deg, #ff7aa6 0%, #e13c74 60%, #b92458 100%);
+    box-shadow: 0 6px 0 rgba(0, 0, 0, .14), 0 10px 26px rgba(0, 0, 0, .3);
+  }
+  .gift-lid::before {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 20px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #ffe08a, #ffc94d);
+  }
+  .bow {
+    position: absolute; left: 50%; top: -16px; width: 18px; height: 18px;
+    margin-left: -9px; border-radius: 50%; z-index: 3;
+    background: radial-gradient(circle at 35% 35%, #ffe9a8, #ffc94d 60%, #e6a52e);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .25);
+  }
+  .bow::before, .bow::after {
+    content: ""; position: absolute; top: -8px; width: 30px; height: 24px;
+    border: 6px solid #ffd166; border-radius: 55% 45% 50% 50%;
+    background: rgba(255, 209, 102, .14);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .12);
+  }
+  .bow::before { left: -24px; transform: rotate(-16deg); }
+  .bow::after { left: 0; transform: rotate(16deg); }
+  .gift.open .gift-lid { animation: lidPop .9s cubic-bezier(.15, .75, .3, 1) both; }
+  @keyframes lidPop {
+    0% { transform: translateY(0) rotate(0); opacity: 1; }
+    22% { transform: translateY(-110px) rotate(-12deg) scale(1.04); opacity: 1; }
+    55% { transform: translateY(-185px) rotate(-24deg); opacity: 1; }
+    100% { transform: translateY(-120px) rotate(-40deg); opacity: 0; }
+  }
+  .gift.open .gift-body { animation: bodyPop .5s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes bodyPop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.08, .9); }
+    100% { transform: scale(1); }
+  }
+  .duarr {
+    position: absolute; left: 50%; top: -50px; z-index: 3;
+    transform: translateX(-50%) scale(.2); opacity: 0; pointer-events: none;
+    font-family: var(--hand); font-weight: 700; font-size: 2.5rem; line-height: 1;
+    color: var(--gold); text-shadow: 0 0 26px rgba(255, 107, 157, .8);
+    white-space: nowrap;
+  }
+  .gift-wrap.open .duarr { animation: duarr .95s cubic-bezier(.2, 1.6, .4, 1) both; }
+  @keyframes duarr {
+    0% { opacity: 0; transform: translateX(-50%) scale(.2) rotate(-8deg); }
+    30% { opacity: 1; transform: translateX(-50%) scale(1.25) rotate(3deg); }
+    55% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-36px) scale(1.05); }
+  }
+  .gift-hint {
+    animation-delay: 1s;
+    margin-top: 20px; color: var(--muted);
+    font-weight: 300; font-size: .85rem; letter-spacing: .06em;
+  }
+  .flash {
+    position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%),
+      rgba(255, 255, 255, .95) 0%, rgba(255, 209, 102, .55) 22%,
+      rgba(255, 107, 157, .28) 45%, transparent 72%);
+  }
+  .flash.go { animation: flash .6s ease-out both; }
+  @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+
+  main { position: relative; z-index: 1; }
+  section { position: relative; }
+  .wrap { max-width: 660px; margin: 0 auto; padding: 84px 22px 20px; }
+  .sec-title {
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(2rem, 7.5vw, 2.9rem); text-align: center; line-height: 1.15;
+  }
+  .sec-sub {
+    text-align: center; color: var(--muted); font-weight: 300;
+    font-size: .86rem; letter-spacing: .04em; margin: 10px 0 52px;
+  }
+
+  /* ===== GALERI ===== */
+  .polaroid {
+    --tilt: 0deg; --dx: 0px; --dy: 56px; --rot: 0deg; --delay: 0ms;
+    position: relative;
+    width: min(100%, 430px); margin: 0 auto 60px;
+    background: #fffdf8; padding: 14px 14px 18px; border-radius: 6px; color: #432c3a;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .7) inset;
+    opacity: 0; cursor: pointer;
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--tilt) + var(--rot))) scale(.76);
+    transition: opacity .7s ease var(--delay),
+                transform 1.15s cubic-bezier(.16, 1.22, .3, 1) var(--delay);
+  }
+  .polaroid::before {
+    content: ""; position: absolute; top: -11px; left: 50%;
+    width: 92px; height: 26px; border-radius: 2px;
+    background: rgba(255, 209, 102, .6);
+    transform: translateX(-50%) rotate(-3deg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  }
+  .polaroid::after {
+    content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none;
+    background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .6) 48%, transparent 64%) 130% 0 / 260% 100% no-repeat;
+    opacity: 0;
+  }
+  .polaroid.in {
+    opacity: 1;
+    transform: translate(0, 0) rotate(var(--tilt)) scale(1);
+  }
+  .polaroid.in::after { animation: shine .9s ease calc(var(--delay) + .2s) both; }
+  @keyframes shine {
+    0% { opacity: .85; background-position: 130% 0; }
+    100% { opacity: 0; background-position: -60% 0; }
+  }
+  .polaroid img {
+    display: block; width: auto; height: auto;
+    max-width: 100%; max-height: 560px; margin: 0 auto;
+    border-radius: 3px; background: #e9e2ee;
+  }
+  .polaroid.in img { animation: photoBreath 6s ease-in-out calc(var(--delay) + 1.2s) infinite; }
+  @keyframes photoBreath { 50% { transform: translateY(-3px) scale(1.008); } }
+  .polaroid figcaption {
+    font-family: var(--hand); font-weight: 600; font-size: 1.5rem;
+    line-height: 1.25; text-align: center; margin-top: 12px; padding: 0 6px; color: #4a3340;
+  }
+
+  /* ===== FOTO TERHAMBUR DARI KADO ===== */
+  .burst-layer { position: fixed; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+  .burst-photo {
+    position: absolute; left: 0; top: 0; width: var(--bw, 86px);
+    padding: 4px 4px 14px; border-radius: 4px; background: #fffdf8;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+    opacity: 0; will-change: transform, opacity;
+  }
+  .burst-photo img {
+    display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover;
+    border-radius: 2px; background: #e9e2ee; pointer-events: none;
+  }
+
+  /* ===== LIGHTBOX FOTO ===== */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; padding: 24px;
+    background: rgba(8, 4, 20, .88); backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; transition: opacity .28s ease;
+  }
+  .lightbox.open { opacity: 1; pointer-events: auto; }
+  .lightbox figure {
+    background: #fffdf8; padding: 10px 10px 12px; border-radius: 8px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .7);
+    transform: scale(.82) rotate(-3deg);
+    transition: transform .38s cubic-bezier(.16, 1.3, .3, 1);
+  }
+  .lightbox.open figure { transform: scale(1) rotate(0); }
+  .lightbox img {
+    display: block; width: auto; height: auto;
+    max-width: min(84vw, 500px); max-height: 72vh; border-radius: 4px; background: #e9e2ee;
+  }
+  .lightbox .cap {
+    font-family: var(--hand); font-weight: 600; font-size: 1.45rem;
+    color: var(--cream); text-align: center;
+  }
+  .lightbox .tip { color: var(--muted); font-weight: 300; font-size: .78rem; letter-spacing: .05em; }
+
+  /* ===== SURAT ===== */
+  .letter-card {
+    position: relative; max-width: 620px; margin: 0 auto;
+    padding: 40px 28px 30px; border-radius: 20px; cursor: pointer;
+    background: linear-gradient(180deg, #fff7ec 0%, #ffe9f0 100%);
+    color: #432c3a;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .35) inset;
+  }
+  .letter-card::before {
+    content: "❤"; position: absolute; top: -20px; left: 50%;
+    transform: translateX(-50%);
+    width: 46px; height: 46px; display: grid; place-items: center;
+    border-radius: 50%; background: var(--pink); color: #fff; font-size: 1.05rem;
+    box-shadow: 0 8px 22px rgba(255, 107, 157, .45);
+  }
+  #letter {
+    font-family: var(--hand); font-weight: 600; font-size: 1.55rem; line-height: 1.48;
+    white-space: pre-wrap; overflow-wrap: anywhere; min-height: 7.5em;
+  }
+  #letter.typing::after {
+    content: "▍"; margin-left: 2px; color: var(--pink);
+    animation: blink .8s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .signature {
+    font-family: var(--hand); font-weight: 600; font-size: 1.5rem;
+    text-align: right; margin-top: 20px;
+    opacity: 0; transition: opacity .8s ease .2s;
+  }
+  .signature.show { opacity: 1; }
+
+  /* ===== PENUTUP ===== */
+  .closing { text-align: center; padding: 110px 22px 130px; }
+  .closing h2 {
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(2rem, 8vw, 3.3rem); line-height: 1.2;
+  }
+  .closing h2 span { color: var(--pink); }
+  .closing p { margin-top: 20px; color: var(--muted); font-weight: 300; font-size: .95rem; line-height: 1.8; }
+  .closing .from { font-family: var(--hand); font-weight: 600; font-size: 1.8rem; color: var(--gold); margin-top: 26px; }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="flash" id="flash" aria-hidden="true"></div>
+<button class="music" id="musicBtn" type="button" aria-label="Putar musik">♪</button>
+
+<header class="hero" id="atas">
+  <h1>Sesuatu<br><span>Buat Kamu</span></h1>
+  <p class="to">Untuk <span id="toName">Sayang</span> <span class="heart">❤</span></p>
+  <p class="sub" id="heroSub"></p>
+  <div class="gift-wrap" id="giftWrap">
+    <button class="gift" id="giftBtn" type="button" aria-label="Buka kado">
+      <span class="duarr" aria-hidden="true">duarr! ✨</span>
+      <span class="gift-body" aria-hidden="true"></span>
+      <span class="gift-lid" aria-hidden="true"><span class="bow"></span></span>
+    </button>
+  </div>
+  <p class="gift-hint" id="giftHint">tap kadonya buat buka ❤</p>
+</header>
+
+<main>
+  <section id="kenangan">
+    <div class="wrap">
+      <h2 class="sec-title">Kenangan Kita</h2>
+      <p class="sec-sub">tiap foto nyimpen cerita sendiri</p>
+      <div id="gallery"></div>
+    </div>
+  </section>
+
+  <section id="surat">
+    <div class="wrap">
+      <h2 class="sec-title">Pesan Buat Kamu</h2>
+      <p class="sec-sub">(tap kotaknya kalau mau langsung muncul semua)</p>
+      <div class="letter-card" id="letterCard">
+        <div id="letter"></div>
+        <p class="signature" id="signature"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" id="penutup">
+    <h2>Terima kasih,<br><span id="closingName">Sayang</span> ❤</h2>
+    <p>Semoga hari-harimu selalu penuh hal baik.<br>Tap di mana aja buat kembang api ✨</p>
+    <p class="from" id="from">— Aku</p>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <figure><img id="lightboxImg" alt=""></figure>
+  <p class="cap" id="lightboxCap"></p>
+  <p class="tip">tap di mana aja buat tutup</p>
+</div>
+
+<script>
+/* ============================================================
+   EDIT DI SINI — ganti sesuai kamu berdua ❤
+   ============================================================ */
+const CONFIG = {
+  nama: "Sayang",            // panggilan / nama dia
+  dari: "Aku",               // nama kamu (muncul di tanda tangan & penutup)
+  hero: "Terima kasih sudah jadi bagian paling indah di hidupku.",
+  lagu: "",                  // opsional, contoh: "lagu.mp3" (taruh di folder yang sama dengan index.html)
+  foto: [
+    { file: "photos/1.jpg", caption: "senyuman kita bersama" },
+    { file: "photos/2.jpg", caption: "jalan-jalan kita ✌" },
+    { file: "photos/3.jpg", caption: "photobooth date 📸" },
+    { file: "photos/4.jpg", caption: "mirror selfie di KALM 🤍" },
+    { file: "photos/5.jpg", caption: "mirror selfie saat jalan-jalan bersama" },
+    { file: "photos/6.jpg", caption: "cantikknyaa istrii akuuu" },
+    { file: "photos/7.jpg", caption: "selfie kitaaa" },
+    { file: "photos/8.jpg", caption: "foto saat kita jalan-jalan waktu itu" },
+    { file: "photos/9.jpg", caption: "selalu seneng sama kamu ❤" },
+    { file: "photos/10.jpg", caption: "cantikkuu saat memakai cincinn ituu" },
+    { file: "photos/11.jpg", caption: "foto di dalam foto 📱" },
+  ],
+  surat: [
+    "happy new year, my favorite person! ❤️",
+    "tahun udah berganti, dan ada satu hal yang masih sama: aku masih milih kamu. aku selalu sayangg banget banget banget sama kamuu, cinta banyakk banyakk polll, selaluu sayang cintaa, always foreverr my istrii ❤️",
+    "semoga di tahun ini kamu selalu punya banyak alasan buat bahagia, semua hal yang lagi kamu usahain bisa tercapai, dan hari-hari kamu dipenuhi hal baik.",
+    "aku juga berharap kita bisa bikin lebih banyak cerita bareng, lebih banyak ketawa, lebih sedikit salah paham, dan makin ngerti satu sama lain.",
+    "thank you for existing in my life. aku nggak tahu bakal ada cerita apa aja di tahun ini, tapi aku harap kamu masih jadi bagian dari setiap cerita yang bakal kita tulis.",
+    "let's make another year worth remembering. i love youu ❤️",
+  ],
+};
+/* ==================== SELESAI EDIT ==================== */
+
+const $ = s => document.querySelector(s);
+
+/* ---- kunci scroll sampai kado dibuka ---- */
+const root = document.documentElement;
+root.classList.add('locked');
+document.addEventListener('touchmove', e => {
+  if (root.classList.contains('locked')) e.preventDefault();
+}, { passive: false });
+
+/* ---- isi teks ---- */
+document.title = `Untuk ${CONFIG.nama} ❤`;
+$('#toName').textContent = CONFIG.nama;
+$('#closingName').textContent = CONFIG.nama;
+$('#heroSub').textContent = CONFIG.hero;
+$('#from').textContent = `— ${CONFIG.dari}`;
+$('#signature').textContent = `— ${CONFIG.dari}`;
+
+/* ---- galeri foto ---- */
+const gallery = $('#gallery');
+const fallbackImg = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900">' +
+  '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1b5e"/><stop offset="1" stop-color="#ff6b9d"/></linearGradient></defs>' +
+  '<rect width="1200" height="900" fill="url(#g)"/>' +
+  '<text x="600" y="470" font-family="sans-serif" font-size="64" fill="#fff" text-anchor="middle">Foto belum ada :)</text></svg>'
+);
+const tilts = [-2, 1.8, -1.4, 2.2];
+const scatter = [
+  { x: -105, y: 34, r: -9 }, { x: 110, y: 42, r: 9 },
+  { x: -65, y: 88, r: 6 }, { x: 80, y: 82, r: -7 },
+];
+CONFIG.foto.forEach((f, i) => {
+  const fig = document.createElement('figure');
+  fig.className = 'polaroid';
+  fig.style.setProperty('--tilt', tilts[i % tilts.length] + 'deg');
+  const sc = scatter[i % scatter.length];
+  fig.style.setProperty('--dx', sc.x + 'px');
+  fig.style.setProperty('--dy', (sc.y + 34) + 'px');
+  fig.style.setProperty('--rot', sc.r + 'deg');
+  fig.style.setProperty('--delay', ((i % 3) * 80) + 'ms');
+  const img = document.createElement('img');
+  img.loading = 'lazy';
+  img.alt = f.caption || `Foto ${i + 1}`;
+  img.src = f.file;
+  img.onerror = () => { img.onerror = null; img.src = fallbackImg; };
+  fig.append(img);
+  if (f.caption) {
+    const cap = document.createElement('figcaption');
+    cap.textContent = f.caption;
+    fig.append(cap);
+  }
+  fig.addEventListener('click', () => openLightbox(f));
+  gallery.append(fig);
+});
+
+/* ---- zoom foto pas di-tap ---- */
+const lightbox = $('#lightbox'), lbImg = $('#lightboxImg'), lbCap = $('#lightboxCap');
+function openLightbox(f) {
+  lbImg.src = f.file;
+  lbImg.alt = f.caption || 'Foto kita';
+  lbCap.textContent = f.caption || '';
+  lightbox.classList.add('open');
+  lightbox.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  if (!lightbox.classList.contains('open')) return;
+  lightbox.classList.remove('open');
+  lightbox.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+lightbox.addEventListener('click', closeLightbox);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+/* ---- efek ketik surat ---- */
+const letterEl = $('#letter');
+const sigEl = $('#signature');
+const fullText = CONFIG.surat.join('\n\n');
+let typing = false, typed = false, typeTimer = 0;
+
+function finishTyping() {
+  clearTimeout(typeTimer);
+  typing = false; typed = true;
+  letterEl.textContent = fullText;
+  letterEl.classList.remove('typing');
+  sigEl.classList.add('show');
+}
+function startTyping() {
+  if (typing || typed) return;
+  typing = true;
+  letterEl.classList.add('typing');
+  let i = 0;
+  (function step() {
+    if (!typing) return;
+    letterEl.textContent = fullText.slice(0, i);
+    i++;
+    if (i > fullText.length) { typing = false; finishTyping(); return; }
+    const ch = fullText[i - 1];
+    const delay = '.!?'.includes(ch) ? 280 : ch === ',' ? 140 : ch === '\n' ? 220 : 30;
+    typeTimer = setTimeout(step, delay);
+  })();
+}
+$('#letterCard').addEventListener('click', () => {
+  if (typing) finishTyping(); else startTyping();
+});
+
+/* ---- munculin kartu & mulai ngetik pas kelihatan ---- */
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      if (e.target.classList.contains('polaroid')) e.target.classList.add('in');
+      if (e.target.id === 'letterCard') startTyping();
+      io.unobserve(e.target);
+    }
+  }, { threshold: 0.18 });
+  document.querySelectorAll('.polaroid').forEach(el => io.observe(el));
+  io.observe($('#letterCard'));
+} else {
+  document.querySelectorAll('.polaroid').forEach(el => el.classList.add('in'));
+}
+
+/* ---- musik opsional ---- */
+const musicBtn = $('#musicBtn');
+if (CONFIG.lagu) {
+  const audio = new Audio(CONFIG.lagu);
+  audio.loop = true;
+  musicBtn.classList.add('on');
+  musicBtn.addEventListener('click', () => {
+    if (audio.paused) {
+      audio.play().then(() => musicBtn.classList.add('playing')).catch(() => {});
+    } else {
+      audio.pause();
+      musicBtn.classList.remove('playing');
+    }
+  });
+}
+
+/* ---- background: bintang, hati mengapung, kembang api ---- */
+const cv = $('#bg');
+const cx = cv.getContext('2d');
+let W = 0, H = 0;
+const stars = [], hearts = [], sparks = [], rings = [], pops = [], confetti = [];
+const HEART_COLORS = ['#ff6b9d', '#ff9ec0', '#ffd166', '#c59bff', '#ff8f7a'];
+const SPARK_COLORS = ['#ff6b9d', '#ffd166', '#ff9e7a', '#b388ff', '#7cf5ff', '#ffffff'];
+const CONFETTI_COLORS = ['#ff6b9d', '#ffd166', '#7cf5ff', '#c59bff', '#ff9e7a', '#ffffff', '#8bffb0'];
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[(Math.random() * arr.length) | 0];
+
+function fit() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  stars.length = 0;
+  const n = Math.min(140, Math.round(W * H / 15000));
+  for (let i = 0; i < n; i++) {
+    stars.push({
+      x: Math.random() * W, y: Math.random() * H,
+      r: rand(0.5, 1.5), p: rand(0, 6.28), s: rand(0.5, 1.6),
+      gold: Math.random() < 0.3,
+    });
+  }
+}
+
+function drawHeart(x, y, s, rot, alpha, color) {
+  cx.save();
+  cx.translate(x, y); cx.rotate(rot); cx.scale(s, s);
+  cx.globalAlpha = alpha; cx.fillStyle = color;
+  cx.beginPath();
+  cx.moveTo(0, 0.45);
+  cx.bezierCurveTo(-0.15, 0.3, -0.55, 0.05, -0.55, -0.25);
+  cx.bezierCurveTo(-0.55, -0.55, -0.15, -0.62, 0, -0.35);
+  cx.bezierCurveTo(0.15, -0.62, 0.55, -0.55, 0.55, -0.25);
+  cx.bezierCurveTo(0.55, 0.05, 0.15, 0.3, 0, 0.45);
+  cx.fill();
+  cx.restore();
+}
+
+function burst(x, y) {
+  const color = pick(SPARK_COLORS);
+  for (let i = 0; i < 56; i++) {
+    const a = rand(0, Math.PI * 2);
+    const v = Math.pow(Math.random(), 0.55) * 5.2 + 0.7;
+    sparks.push({
+      x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+      life: 1, decay: rand(0.01, 0.022),
+      c: Math.random() < 0.25 ? '#ffffff' : color,
+      r: rand(1.2, 2.6),
+    });
+  }
+}
+
+/* ---- duarr dari kado: konfeti, hati melesat, cincin, kilatan, kembang api ---- */
+function duarr(x, y) {
+  burst(x, y);
+  setTimeout(() => burst(x - W * 0.2, y - H * 0.1), 130);
+  setTimeout(() => burst(x + W * 0.2, y - H * 0.08), 240);
+  rings.push({ x, y, r: 14, a: 1, c: '#ffd166' });
+  rings.push({ x, y, r: 4, a: 1, c: '#ff6b9d' });
+
+  for (let i = 0; i < 110; i++) {
+    const a = rand(-Math.PI * 0.92, -Math.PI * 0.08);
+    const v = rand(4, 13);
+    confetti.push({
+      x: x + rand(-16, 16), y: y + rand(-8, 8),
+      vx: Math.cos(a) * v + rand(-1.2, 1.2), vy: Math.sin(a) * v,
+      w: rand(6, 11), h: rand(9, 16), c: pick(CONFETTI_COLORS),
+      rot: rand(0, 6.28), vr: rand(-0.28, 0.28), wob: rand(0, 6.28),
+      life: 1, decay: rand(0.0035, 0.0075),
+    });
+  }
+  for (let i = 0; i < 14; i++) {
+    const a = rand(-Math.PI * 0.85, -Math.PI * 0.15);
+    const v = rand(4, 10);
+    pops.push({
+      x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+      s: rand(10, 22), rot: rand(-0.5, 0.5), vr: rand(-0.05, 0.05),
+      c: pick(HEART_COLORS), life: 1, decay: rand(0.008, 0.014),
+    });
+  }
+
+  const flash = $('#flash');
+  if (flash) {
+    flash.style.setProperty('--fx', (x / W * 100) + '%');
+    flash.style.setProperty('--fy', (y / H * 100) + '%');
+    flash.classList.remove('go');
+    void flash.offsetWidth;
+    flash.classList.add('go');
+  }
+}
+
+/* ---- foto-foto terhambur keluar dari kado ---- */
+const burstLayer = document.createElement('div');
+burstLayer.className = 'burst-layer';
+document.body.append(burstLayer);
+
+function photoBurst(x, y) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const bw = vw < 520 ? 76 : 102;
+  const photos = CONFIG.foto.slice().sort(() => Math.random() - 0.5).slice(0, 9);
+  photos.forEach((f, i) => {
+    const el = document.createElement('div');
+    el.className = 'burst-photo';
+    el.style.setProperty('--bw', bw + 'px');
+    const im = document.createElement('img');
+    im.src = f.file; im.alt = '';
+    el.append(im);
+    burstLayer.append(el);
+
+    let tx, ty;
+    for (let n = 0; n < 24; n++) {
+      tx = rand(vw * 0.15, vw * 0.85) - x;
+      ty = rand(vh * 0.16, vh * 0.72) - y;
+      if (Math.hypot(tx, ty) > Math.min(vw, vh) * 0.24) break;
+    }
+    const r0 = rand(-30, 30), r1 = rand(-38, 38), r2 = r1 + rand(-16, 16);
+    const driftX = rand(-26, 26), driftY = -rand(40, 100);
+    const at = (px, py) => `translate(-50%, -50%) translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
+    const anim = el.animate([
+      { opacity: 0, transform: `${at(x, y)} scale(.05) rotate(${r0}deg)`, easing: 'cubic-bezier(.12, .7, .2, 1)' },
+      { opacity: 1, transform: `${at(x + tx * 1.12, y + ty * 1.12)} scale(1.1) rotate(${r1}deg)`, offset: .38, easing: 'cubic-bezier(.3, 0, .3, 1)' },
+      { opacity: 1, transform: `${at(x + tx, y + ty)} scale(1) rotate(${r2}deg)`, offset: .68, easing: 'cubic-bezier(.4, 0, .6, 1)' },
+      { opacity: 0, transform: `${at(x + tx + driftX, y + ty + driftY)} scale(.9) rotate(${r2 + rand(-14, 14)}deg)` },
+    ], { duration: rand(1500, 1950), delay: i * 55, easing: 'linear', fill: 'both' });
+    anim.onfinish = () => el.remove();
+  });
+}
+
+const giftBtn = $('#giftBtn');
+const giftWrap = $('#giftWrap');
+const giftHint = $('#giftHint');
+let giftBusy = false, giftOpened = false;
+
+function openGift() {
+  giftBusy = false; giftOpened = true;
+  root.classList.remove('locked');
+  giftBtn.classList.remove('opening');
+  giftBtn.classList.add('open');
+  giftWrap.classList.add('open');
+  giftHint.textContent = 'kadonya kebuka! ❤';
+  const r = giftBtn.getBoundingClientRect();
+  const cx0 = r.left + r.width / 2, cy0 = r.top + r.height * 0.45;
+  duarr(cx0, cy0);
+  photoBurst(cx0, cy0);
+  setTimeout(() => {
+    const k = $('#kenangan');
+    if (k) k.scrollIntoView({ behavior: 'smooth' });
+  }, 850);
+}
+
+giftBtn.addEventListener('click', () => {
+  if (giftBusy || giftOpened) return;
+  giftBusy = true;
+  giftBtn.classList.add('opening');
+  setTimeout(openGift, 380);
+});
+
+let last = 0, heartT = 40, fwT = 150;
+function frame(now) {
+  const dt = Math.min((now - last) / 16.667, 3);
+  last = now;
+  cx.clearRect(0, 0, W, H);
+  cx.globalCompositeOperation = 'lighter';
+
+  // bintang
+  for (const st of stars) {
+    cx.globalAlpha = 0.22 + 0.6 * (0.5 + 0.5 * Math.sin(now * 0.001 * st.s + st.p));
+    cx.fillStyle = st.gold ? '#ffd166' : '#ffffff';
+    cx.beginPath(); cx.arc(st.x, st.y, st.r, 0, 6.283); cx.fill();
+  }
+
+  // hati mengapung
+  heartT += dt;
+  if (heartT > 34) {
+    heartT = 0;
+    if (hearts.length < 26) {
+      hearts.push({
+        x: rand(0, W), y: H + 30, s: rand(6, 15), vy: rand(0.3, 0.85),
+        amp: rand(8, 30), sw: rand(0.0008, 0.0018), ph: rand(0, 6.28),
+        a: rand(0.12, 0.38), c: pick(HEART_COLORS),
+        rot: rand(-0.3, 0.3), vr: rand(-0.0006, 0.0006),
+      });
+    }
+  }
+  for (let i = hearts.length - 1; i >= 0; i--) {
+    const h = hearts[i];
+    h.y -= h.vy * dt;
+    h.rot += h.vr * dt;
+    if (h.y < -40) { hearts.splice(i, 1); continue; }
+    drawHeart(h.x + Math.sin(now * h.sw + h.ph) * h.amp, h.y, h.s, h.rot, h.a, h.c);
+  }
+
+  // kembang api otomatis + dari tap
+  fwT += dt;
+  if (fwT > 170) { fwT = 0; burst(rand(W * 0.15, W * 0.85), rand(H * 0.12, H * 0.42)); }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i];
+    p.vx *= Math.pow(0.982, dt);
+    p.vy = p.vy * Math.pow(0.982, dt) + 0.05 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.life -= p.decay * dt;
+    if (p.life <= 0) { sparks.splice(i, 1); continue; }
+    cx.globalAlpha = Math.min(1, p.life * 1.4);
+    cx.fillStyle = p.c;
+    cx.beginPath(); cx.arc(p.x, p.y, p.r * (0.4 + p.life * 0.6), 0, 6.283); cx.fill();
+  }
+
+  // cincin ledakan
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i];
+    r.r += 13 * dt; r.a -= 0.032 * dt;
+    if (r.a <= 0) { rings.splice(i, 1); continue; }
+    cx.globalAlpha = r.a; cx.strokeStyle = r.c; cx.lineWidth = 4 * r.a + 0.6;
+    cx.beginPath(); cx.arc(r.x, r.y, r.r, 0, 6.283); cx.stroke();
+  }
+
+  // hati melesat dari kado
+  for (let i = pops.length - 1; i >= 0; i--) {
+    const h = pops[i];
+    h.vx *= Math.pow(0.975, dt);
+    h.vy = h.vy * Math.pow(0.975, dt) + 0.1 * dt;
+    h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.vr * dt;
+    h.life -= h.decay * dt;
+    if (h.life <= 0) { pops.splice(i, 1); continue; }
+    drawHeart(h.x, h.y, h.s, h.rot, Math.min(1, h.life * 1.6), h.c);
+  }
+
+  cx.globalAlpha = 1;
+  cx.globalCompositeOperation = 'source-over';
+
+  // konfeti
+  for (let i = confetti.length - 1; i >= 0; i--) {
+    const p = confetti[i];
+    p.vx *= Math.pow(0.988, dt);
+    p.vy = p.vy * Math.pow(0.988, dt) + 0.21 * dt;
+    p.x += (p.vx + Math.sin(now * 0.008 + p.wob) * 0.8) * dt;
+    p.y += p.vy * dt;
+    p.rot += p.vr * dt;
+    p.life -= p.decay * dt;
+    if (p.life <= 0 || p.y > H + 40) { confetti.splice(i, 1); continue; }
+    const flip = Math.abs(Math.cos(now * 0.007 + p.wob)) * 0.85 + 0.15;
+    cx.save();
+    cx.translate(p.x, p.y); cx.rotate(p.rot);
+    cx.globalAlpha = Math.min(1, p.life * 2.5);
+    cx.fillStyle = p.c;
+    cx.fillRect(-p.w * flip / 2, -p.h / 2, p.w * flip, p.h);
+    cx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+
+fit();
+window.addEventListener('resize', fit);
+
+last = performance.now();
+requestAnimationFrame(frame);
+setTimeout(() => burst(W * 0.5, H * 0.3), 500);
+setTimeout(() => burst(W * 0.25, H * 0.25), 950);
+setTimeout(() => burst(W * 0.75, H * 0.28), 1400);
+window.addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('#musicBtn')) return;
+  burst(e.clientX, e.clientY);
+});
+</script>
+</body>
+</html>
